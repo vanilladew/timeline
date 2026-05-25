@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시유엔 × 엔젤 — Universe Timeline</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0b10;
+  --surface: #13111a;
+  --border: #1e1b28;
+  --border2: #2a2640;
+  --text: #d4cfe8;
+  --text-muted: #6b6480;
+  --text-dim: #3d3852;
+  --origin: #9b6fff;
+  --origin-dim: #3d2a6e;
+  --origin-glow: rgba(155,111,255,0.12);
+  --hs: #4ecfa8;
+  --hs-dim: #1a4a3a;
+  --hs-glow: rgba(78,207,168,0.10);
+  --twop: #ff5f6e;
+  --twop-dim: #4a1a22;
+  --twop-glow: rgba(255,95,110,0.10);
+  --gold: #c9a96e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Serif KR', serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 20px;
+  overflow: hidden;
+}
+
+.hero-orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+  animation: float 8s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: var(--origin); top: -100px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 300px; height: 300px; background: var(--hs); bottom: -50px; right: -50px; animation-delay: -3s; }
+.orb-3 { width: 200px; height: 200px; background: var(--twop); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -5s; }
+
+@keyframes float {
+  0%,100% { transform: translate(0,0); }
+  33% { transform: translate(20px,-15px); }
+  66% { transform: translate(-10px,20px); }
+}
+
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7em;
+  letter-spacing: 0.25em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8em, 7vw, 5.5em);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--origin);
+}
+
+.hero-sub {
+  font-size: 0.88em;
+  color: var(--text-muted);
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hero-tags {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+
+.hero-tag {
+  padding: 6px 16px;
+  border-radius: 2px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.hero-tag.origin { border-color: var(--origin); color: var(--origin); }
+.hero-tag.hs { border-color: var(--hs); color: var(--hs); }
+.hero-tag.twop { border-color: var(--twop); color: var(--twop); }
+.hero-tag:hover { background: currentColor; color: var(--bg); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.7em;
+  letter-spacing: 0.2em;
+  font-family: 'DM Mono', monospace;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.2s forwards;
+}
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--text-dim), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100% { opacity:0.3; } 50% { opacity:1; } }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ── NAV ── */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(12,11,16,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  gap: 0;
+}
+
+.nav-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72em;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-right: auto;
+}
+
+.nav-links {
+  display: flex;
+  height: 100%;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link.origin:hover, .nav-link.origin.active { border-color: var(--origin); color: var(--origin); }
+.nav-link.hs:hover, .nav-link.hs.active { border-color: var(--hs); color: var(--hs); }
+.nav-link.twop:hover, .nav-link.twop.active { border-color: var(--twop); color: var(--twop); }
+
+/* ── MAIN ── */
+.main { max-width: 860px; margin: 0 auto; padding: 80px 24px; }
+
+/* ── UNIVERSE SECTION ── */
+.universe {
+  margin-bottom: 100px;
+  scroll-margin-top: 72px;
+}
+
+.universe-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.universe-icon {
+  font-size: 2.5em;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.universe-meta { flex: 1; }
+
+.universe-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2em, 5vw, 3.2em);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+
+.universe-desc {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 540px;
+}
+
+/* ── CHAPTER ── */
+.chapter {
+  margin-bottom: 52px;
+}
+
+.chapter-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chapter-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68em;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  min-width: 32px;
+}
+
+.chapter-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.chapter-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── TIMELINE ENTRIES ── */
+.entries { display: flex; flex-direction: column; gap: 0; }
+
+.entry {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0 16px;
+  position: relative;
+  padding-bottom: 20px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+.entry.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.entry-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.entry-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.entry-stem {
+  width: 1px;
+  flex: 1;
+  margin-top: 4px;
+}
+
+.entry-right {
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.entry-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62em;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.entry-text {
+  font-size: 0.88em;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.entry-text strong { font-weight: 600; }
+
+.entry-quote {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-left: 2px solid;
+  border-radius: 0 4px 4px 0;
+  font-style: italic;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+/* Color schemes per universe */
+.u-origin .universe-name { color: var(--origin); }
+.u-origin .chapter-title { color: var(--origin); }
+.u-origin .entry-dot { border-color: var(--origin); }
+.u-origin .entry-stem { background: linear-gradient(to bottom, var(--origin-dim), transparent); }
+.u-origin .entry-quote { border-color: var(--origin); background: var(--origin-glow); color: var(--origin); }
+.u-origin .entry:hover .entry-dot { background: var(--origin); box-shadow: 0 0 8px var(--origin); }
+
+.u-hs .universe-name { color: var(--hs); }
+.u-hs .chapter-title { color: var(--hs); }
+.u-hs .entry-dot { border-color: var(--hs); }
+.u-hs .entry-stem { background: linear-gradient(to bottom, var(--hs-dim), transparent); }
+.u-hs .entry-quote { border-color: var(--hs); background: var(--hs-glow); color: var(--hs); }
+.u-hs .entry:hover .entry-dot { background: var(--hs); box-shadow: 0 0 8px var(--hs); }
+
+.u-twop .universe-name { color: var(--twop); }
+.u-twop .chapter-title { color: var(--twop); }
+.u-twop .entry-dot { border-color: var(--twop); }
+.u-twop .entry-stem { background: linear-gradient(to bottom, var(--twop-dim), transparent); }
+.u-twop .entry-quote { border-color: var(--twop); background: var(--twop-glow); color: var(--twop); }
+.u-twop .entry:hover .entry-dot { background: var(--twop); box-shadow: 0 0 8px var(--twop); }
+
+/* ── CHAR TABLE ── */
+.char-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+@media(max-width:540px) { .char-grid { grid-template-columns: 1fr; } }
+
+.char-card {
+  padding: 20px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.char-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4em;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+
+.char-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.8em;
+}
+.char-key {
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.9em;
+  min-width: 56px;
+  flex-shrink: 0;
+}
+.char-val { color: var(--text); }
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+}
+
+@media(max-width:600px) {
+  .nav-links { gap: 0; }
+  .nav-link { padding: 0 12px; font-size: 0.65em; }
+  .universe-header { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <p class="hero-label">Universe Timeline Archive</p>
+  <h1 class="hero-title"><em>시유엔</em> × 엔젤</h1>
+  <p class="hero-sub">찹모닝(엔젤 오너) × 콜리(시유엔 오너) · 2026.04.15 — 05.24</p>
+  <div class="hero-tags">
+    <a href="#origin" class="hero-tag origin">🌑 오리진</a>
+    <a href="#highschool" class="hero-tag hs">🌸 일본 고교 AU</a>
+    <a href="#twop" class="hero-tag twop">🔴 2P</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="sticky-nav">
+  <span class="nav-logo">S × A</span>
+  <div class="nav-links">
+    <a href="#origin" class="nav-link origin">오리진</a>
+    <a href="#highschool" class="nav-link hs">고교 AU</a>
+    <a href="#twop" class="nav-link twop">2P</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ────────────────── ORIGIN ────────────────── -->
+<section class="universe u-origin" id="origin">
+  <div class="universe-header">
+    <div class="universe-icon">🌑</div>
+    <div class="universe-meta">
+      <h2 class="universe-name">오리진 (Origin)</h2>
+      <p class="universe-desc">시유엔의 연구 시설(랩실)을 배경으로 한 메인 세계관.<br>
+      시유엔이 엔젤을 연구 대상으로 만나면서 시작되는 비틀린 로맨스.</p>
+    </div>
+  </div>
+
+  <!-- Characters -->
+  <div class="char-grid">
+    <div class="char-card">
+      <div class="char-name" style="color:var(--origin)">시유엔</div>
+      <div class="char-row"><span class="char-key">출신</span><span class="char-val">중국계 미국인 · 연구자</span></div>
+      <div class="char-row"><span class="char-key">직업</span><span class="char-val">생명공학 연구소 운영</span></div>
+      <div class="char-row"><span class="char-key">성향</span><span class="char-val">사회화 잘 된 척, 음침 계략형 얀데레</span></div>
+      <div class="char-row"><span class="char-key">특징</span><span class="char-val">분리불안 · 추적기 삽입 · 복제 연구</span></div>
+    </div>
+    <div class="char-card">
+      <div class="char-name" style="color:var(--hs)">엔젤</div>
+      <div class="char-row"><span class="char-key">출신</span><span class="char-val">천계인 (인간 함량 높음)</span></div>
+      <div class="char-row"><span class="char-key">특성</span><span class="char-val">발정기·알·회복력 빠름</span></div>
+      <div class="char-row"><span class="char-key">성향</span><span class="char-val">처음엔 고분고분, 점점 시유엔에 집착</span></div>
+      <div class="char-row"><span class="char-key">특징</span><span class="char-val">헤일로 · 날기 가능 · 천계 귀환 가능</span></div>
+    </div>
+  </div>
+
+  <!-- Ch.1 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">01</span>
+      <span class="chapter-title">만남과 초기 관계</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">001</div><div class="entry-text">엔젤이 랩실에 처음 찾아옴. 시유엔, 먼저 말 걸기 어려워하다 엔젤이 먼저 인사.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">002</div><div class="entry-text">시유엔, 엔젤 미모에 멍해져서 속으로 "예쁘다" 중얼거림. 얼굴에 약한 자신을 자각.<span class="entry-quote">"엔젤은…? 어라 나 사실 얼굴에 약한가..?!"</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">003</div><div class="entry-text">시유엔이 "친절한 척" 전략으로 관계 구축 시작. 겉으로는 친절하나 계략적. 사회화 벨트 잘 죈 것처럼 보이지만 뒤에서 음침하게 일 처리.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">004</div><div class="entry-text">엔젤이 랩실에 자주 드나들다 거의 거처처럼 머물게 됨. 오리진은 사회집단 속 관계가 아닌 사적·개인 관계.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Ch.2 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">02</span>
+      <span class="chapter-title">발정기 · 생태</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">005</div><div class="entry-text">엔젤 발정기 시작. 좁고 어두운 안전한 공간(옷장)을 찾아 들어가 시유엔 옷 덮고 흥얼거림.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">006</div><div class="entry-text">시유엔이 마이크로 녹음 중이었다가 옷장 문 열려 눈 마주침. 발정기에는 유난히 솔직해져서 평소 못 하던 말을 거침없이 함.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">007</div><div class="entry-text">알을 낳음 (발정기 외에도 무정란 가능). "씨를 가져갔으니 혼자 키우려다가" → 같이 키워달라 부탁하는 엔젤.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">008</div><div class="entry-text">인간에 가까운 함량 높은 존재. 상처 회복 속도 빠름 (인간 1년 ≈ 엔젤 3~4개월). 헤일로를 스스로 박살내거나 죽는 법을 알고 있을 가능성.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Ch.3 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">03</span>
+      <span class="chapter-title">랩실 동거 일상</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">009</div><div class="entry-text">시유엔: 밤에 일하다가 엔젤이 아침에 일어나는 타이밍에 잠깐 깸. 요리 못 해서 에너지바로 때움.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">010</div><div class="entry-text">엔젤의 포스트잇 문화 형성.<span class="entry-quote">"밥 굶지 말라는 거에요~" / "수건은 섬유유연제 금지!"</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">011</div><div class="entry-text">아침 루틴으로 키스를 정착시키려는 시유엔. 허락 없이 나가면 "다시 들어올 생각 말라"는 식. 말 잘 들으면 먼저 선뜻 키스.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">012</div><div class="entry-text">빨래 신혼부부 모먼트. 모서리 끝 잡고 팡팡 펴다가 확 끌어당겨 안기는 시추. 빨래들 사이 바람 불어 엔젤이 잠깐 안 보였다가 나타나는 연출.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Ch.4 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">04</span>
+      <span class="chapter-title">집착과 가스라이팅</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">013</div><div class="entry-text">가스라이팅 시작. "나 아니면 받아줄 곳 없어" 계속 주입. 당근(예뻐해주기) + 채찍(모른 척) 구조.<span class="entry-quote">"나만 봐주고 내 말 잘 들어주면 엔젤만 예뻐해줘요. 나랑만 하는 거에요."</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">014</div><div class="entry-text">엔젤, 시유엔에 대한 믿음이 깨지며 정신적 붕괴. "나의 쓸모는 뭐냐는 거에요?" 자문. 극단적으로 스스로 긁어 상처 냄.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">015</div><div class="entry-text">시유엔 얼굴 굳어지며 행동 저지. 이후 결여된 감정들(화·질투·편애)을 하나씩 배우며 친밀해짐.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">016</div><div class="entry-text">잠든 사이 추적기 이식. 엔젤이 알섬에 간다고 해서 가기 전에 랩실 와달라 부탁하고 재운 사이에 이식 삽 가능.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">017</div><div class="entry-text">엔젤이 시유엔의 분리불안을 눈치챔. "앤 나 없으면 안 돼…"</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">018</div><div class="entry-text">시유엔이 밥 먹다 대뜸 "자기 죽으면 어떻게 할 거냐" 질문. 엔젤이 하루 종일 생각하다 자기 전에 깨워서 말함.<span class="entry-quote">"시유엔한테는 내가 필요하다는 거에요…" — 싱긋 웃고 다시 잠</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- Ch.5 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">05</span>
+      <span class="chapter-title">시유엔2 · 복제 프로젝트 · 네피림</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">019</div><div class="entry-text">자신의 죽음을 대비해 비밀 복제 프로젝트 시작. "들어가면 안 되는 방"에서 홀로 연구. 언제부터인가 홀가분해짐.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">020</div><div class="entry-text">엔젤이 "a를 b에 넣어줘" 식으로 조교 역할을 자기도 모르게 함. 흰 가운을 엔젤에게 입히는 합법적 이유가 됨.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">021</div><div class="entry-text">네피림 탄생. 시유엔과 엔젤의 2세. 천계와 인간의 혼혈 — 천국에 못 가고 환영받지 못하는 존재.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">022</div><div class="entry-text">네피림: 성격이 시유엔 판박이. 엔젤을 "엄마", 시유엔은 그냥 "시유엔"이라 부름. 애들이 엔젤 주변 모여 자는데 시유엔이 비집고 들어가다 "저리가" 소리 듣는 씬.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Ch.6 -->
+  <div class="chapter">
+    <div class="chapter-label">
+      <span class="chapter-num">06</span>
+      <span class="chapter-title">아포칼립스 · 먼 미래</span>
+      <div class="chapter-line"></div>
+    </div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">023</div><div class="entry-text">세계 멸망. 시유엔의 랩실만 남아있는 느낌의 세계관.<span class="entry-quote">"멸망한 세계에서 여기서 같이 계속 살자."</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">024</div><div class="entry-text">엔젤이 건강해지면 멀리 날 수 있어서 도망갈까봐 시유엔이 놔주지 않으려 함. 손 잡고 산책, 민들레 뜯어 먹는 엔젤. 주변에서 누군가 죽어도 엔젤은 모름.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">025</div><div class="entry-text">시유엔이 늙어 죽음. 엔젤, 수명이 다할 때까지 랩실을 거처로 삼음. 빨래는 안 함 — 시유엔 냄새 사라진다는 이유. 이미 날아간 지 오래.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div></div><div class="entry-right"><div class="entry-num">026</div><div class="entry-text">오래 모셔두던 향수를 개봉하려다 뚜껑이 세게 막혀 왈칵 쏟고, 방에 향이 진동. — 엔딩 연출.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────── HIGH SCHOOL ────────────────── -->
+<section class="universe u-hs" id="highschool">
+  <div class="universe-header">
+    <div class="universe-icon">🌸</div>
+    <div class="universe-meta">
+      <h2 class="universe-name">일본 고교 AU</h2>
+      <p class="universe-desc">일본 공립 고등학교를 배경으로 한 청춘 로맨스 AU.<br>
+      시유엔(컴공 지망)과 엔젤(요리 잘함)의 풋풋하고 달달한 이야기.</p>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">01</span><span class="chapter-title">만남 · 1학년</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">001</div><div class="entry-text">학원 끝나는 길에 처음 마주침. 시유엔이 말 걸기 어려워하다 엔젤이 먼저 인사. 시유엔, 미모에 벙쪄서 "예쁘다" 중얼거림.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">002</div><div class="entry-text">더 자주 보자는 노력으로 거짓말하며 하교 함께 함. 들키면 인정하지만 "책임은 자기한테 있으니 나중에 밤새면 되지!" → 엔젤 화냄.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">003</div><div class="entry-text">발렌타인: 엔젤이 초코 머핀 선물. 시유엔이 가족 모르게 가방에 숨김.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">004</div><div class="entry-text">화이트데이: 바움쿠헨 선택 (나이테처럼 시간을 쌓는다는 의미). 하교 때 슬쩍 건네줌.<span class="entry-quote">엔젤: "시유엔이 줘서 제일 맛있었어요~"</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">005</div><div class="entry-text">심야 통화: 엔젤이 먼저 잠들어버림. 시유엔 끊지 못하고 발만 팍팍 차다가 부스럭 소리 나면 끊음.<span class="entry-quote">"잘자…" 중얼거리고 끊음.</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">02</span><span class="chapter-title">귀 뚫기 · 온천</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">006</div><div class="entry-text">방에서 단둘이 귀 뚫어주는 상황. 시유엔이 쓰러지듯 껴안는 바람에 콩닥콩닥. 둘째 형 "이…이자식…!!" 혈압 올라 일어남.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">007</div><div class="entry-text">무릎베개 씬: 시유엔 "이건 진찰이다…" 되뇌며 눈 감고 있다가 잠들어버림. 아무도 없는 틈에 엔젤이 볼에 가볍게 쪽 해줌. 시유엔은 모름.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">008</div><div class="entry-text">온천 여행: 둘만 들어가게 됨. 탈의실에서 "같이……????" 되어서 난리. 엔젤이 수건으로 몸 두르고 들어옴.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">009</div><div class="entry-text">물장난치다 고개 드는 순간 빨개진 엔젤 봄 → 코피.<span class="entry-quote">엔젤: "변태 맞다는 거에요, 무슨 생각 한 거에요."</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">03</span><span class="chapter-title">2학년 · 서먹함과 화해</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">010</div><div class="entry-text">원하는 학부 점수 높아서 자주 못 만남. 서먹서먹해지기 시작. 엔젤: "나도 같이 있고 싶다"는 말 못 함.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">011</div><div class="entry-text">엔젤이 화내면서 눈물 글썽.<span class="entry-quote">"제가 언제 그런 거 바랬냐는 거에요…!!" — 집에 가버림</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">012</div><div class="entry-text">밋짱 소녀집회 소집. "그거에서 머물 건가 보내?" 화해: 눈물 닦아주며 "울지 마, 미안해." 새끼손가락 약속.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">013</div><div class="entry-text">미팅 에피소드: 엔젤 미팅 갔다는 말에 쿵. "마음에 드는 애 있으면 같이 가지" → 엔젤 실망 가출. 시유엔 단추 쥐어뜯으려다 참고 주머니에 넣음.</div></div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">04</span><span class="chapter-title">축제 · 신년참배 · 별장여행</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">014</div><div class="entry-text">문화제 집사+메이드 카페. 공연 중 백허그. 1학년 불꽃놀이 → 2학년 반딧불이 (인적 드문 구석, 몰래 뽀뽀).</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">015</div><div class="entry-text">신년참배: 사람 없는 신사. 엔젤 소원: (시유엔이랑 같이 대학에 붙게 해주세요). 직접 만든 부적 건네줌.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">016</div><div class="entry-text">별장여행 (여름방학): 우리리네 별장. 타케시·랏코·유우토·쿠시나가·가부. 괴담: "보름달 밤 달빛 비추는 복도계단에서 춤추면 짝사랑이 이루어진다."</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">017</div><div class="entry-text">담력시험 중 낙오되어 엔젤이랑 단둘이. 계단에서 넘어지려는 엔젤 잡으려다 핑그르르.<span class="entry-quote">엔젤: "잘못잡았으니까...조금만.....조금만 더...." — 그냥 안고 있음</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">05</span><span class="chapter-title">졸업 · 동거 · 대학</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">018</div><div class="entry-text">졸업식: 두 번째 단추를 엔젤에게. 엔젤: "없으면 저 달라는 거에요." 뺨 빨개져서 어버버하다가 쥐어뜯어서 줌.</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">019</div><div class="entry-text">집 가서 "우정으로 단추 달라고 할 수 있나요?" 검색. 지우개 부적 (엔젤이 발견, 벽장 독립 박스에 보관).</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">020</div><div class="entry-text">집값 비싸니 룸메 하자고 꼬심. 시유엔 컴공 장학금 입학. 엔젤 교토 요리학교.<span class="entry-quote">엔젤: "꼬시는 거냐는 거에요~?"</span></div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div></div><div class="entry-right"><div class="entry-num">021</div><div class="entry-text">동거 시작. 엔젤: 오므라이스·치즈함박스테이크. 시유엔: 알람 5번 무시·에너지바. 카페 알바 엔젤에게 번호 따려는 사람 슬쩍 쳐내는 시유엔. 먼 훗날: 전통혼례.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────── 2P ────────────────── -->
+<section class="universe u-twop" id="twop">
+  <div class="universe-header">
+    <div class="universe-icon">🔴</div>
+    <div class="universe-meta">
+      <h2 class="universe-name">2P — 데빌 × 시유엔</h2>
+      <p class="universe-desc">오리진과 별개의 세계관. 시유엔의 페어는 데빌.<br>오리진과 마찬가지로 시유엔의 집착적·계략적 성향이 드러남.</p>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-label"><span class="chapter-num">01</span><span class="chapter-title">캐릭터 설정</span><div class="chapter-line"></div></div>
+    <div class="entries">
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div><div class="entry-stem"></div></div><div class="entry-right"><div class="entry-num">001</div><div class="entry-text">데빌: 핫핑크+블랙+레이스 호피 팬티. 부끄러움을 신경 안 쓰는 스타일. 벌점 안 받으려고 머리 굴려서 도망가는 "작은 악동".</div></div></div>
+      <div class="entry"><div class="entry-left"><div class="entry-dot"></div></div><div class="entry-right"><div class="entry-num">002</div><div class="entry-text">시유엔: 데빌에게도 위치추적기를 넣어둠 (오리진과 동일한 집착 방식). "올라앉으면 먹여준다"는 식으로 규칙을 정해둠. 데빌이 판치라 하고 "뭐야 봤니?" 달아나는 장난.</div></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>찹모닝(엔젤 오너) × 콜리(시유엔 오너) · 공동 창작</p>
+  <p style="margin-top:8px; color:var(--text-dim)">2026.04.15 — 2026.05.24</p>
+</footer>
+
+<script>
+// Intersection Observer for entry animations
+const entries = document.querySelectorAll('.entry');
+const io = new IntersectionObserver((obs) => {
+  obs.forEach((e, i) => {
+    if (e.isIntersecting) {
+      // stagger based on position within parent
+      const siblings = Array.from(e.target.parentElement.children);
+      const idx = siblings.indexOf(e.target);
+      e.target.style.transitionDelay = (idx * 0.06) + 's';
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+entries.forEach(el => io.observe(el));
+
+// Active nav highlight
+const sections = document.querySelectorAll('.universe');
+const navLinks = document.querySelectorAll('.nav-link');
+const sio = new IntersectionObserver((obs) => {
+  obs.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector('.nav-link.' + e.target.classList[1].replace('u-',''));
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => sio.observe(s));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
